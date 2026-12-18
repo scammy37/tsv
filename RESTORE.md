@@ -66,7 +66,7 @@ Skip this part if you have no backup file.
    has a different one:
 
    ```bash
-   cd /workspaces/tsv/backend; read -p "Paste the database address, then press Enter: " U; echo "DATABASE_URL=$U" > .env; npm run restore -- ../backups/tsv-2026-11-10_13-03-21.json --force
+   cd /workspaces/tsv/backend; read -p "Paste the database address, then press Enter: " U; echo "DATABASE_URL=$U" > .env; npm run restore -- ../backups/tsv-2026-12-18_14-03-04.json --force
    ```
 
    When it asks, paste the **External** URL from step 2 and press **Enter**.
