@@ -1,7 +1,7 @@
 # Restoring the site after the database expires
 
 Render deletes a free database 30 days after it is created. The current one,
-`tsv-db-3`, expires on **19 December 2026**. The code, the table layout and
+`tsv-db-4`, expires on **20 January 2027**. The code, the table layout and
 the settings are safe; only the data is lost. This page puts it all back.
 
 **Takes about 15 minutes. You need:** your Render login, your GitHub login,
@@ -21,7 +21,7 @@ database must not have expired yet.
 ## Part 1: Create a new database (Render)
 
 1. Render dashboard → **New** → **Postgres**.
-2. Give it any name, for example `tsv-db-4`. Choose the **Free** plan (or the
+2. Give it any name, for example `tsv-db-5`. Choose the **Free** plan (or the
    paid one so it never expires again) → **Create Database**.
    - If Render refuses a second free database, delete the old expired
      one first. Render allows one free database at a time.
@@ -48,8 +48,9 @@ needs nothing at all during a restore.
 
 Skip this part if you have no backup file.
 
-1. On the new database in Render: **Info** → **Access Control** → **Add
-   source** → `0.0.0.0/0`, description `everywhere` → **Save**. A new
+1. On the new database in Render: **Info**, scroll down to **Networking** → in
+   **PostgreSQL Inbound IP Rules** (not the workspace list above it) →
+   **+ Add source** → `0.0.0.0/0`, description `everywhere` → **Save**. A new
    database may start with outside connections blocked, and the restore then
    cannot connect.
 2. Still on the new database: **Connect** → **External** tab → copy the
@@ -62,11 +63,11 @@ Skip this part if you have no backup file.
 5. Click in the **terminal** at the bottom (the black panel; click **bash**
    in its list on the right if needed) — **not** the Copilot chat, which
    runs its own version and never asks for the address. Paste this whole
-   line and press **Enter**. Change the file name at the end if your backup
-   has a different one:
+   line and press **Enter**. It finds the newest backup file you dragged in,
+   whatever the folder is called:
 
    ```bash
-   cd /workspaces/tsv/backend; read -p "Paste the database address, then press Enter: " U; echo "DATABASE_URL=$U" > .env; npm run restore -- ../backups/tsv-2026-12-18_14-03-04.json --force
+   cd /workspaces/tsv/backend; read -p "Paste the database address, then press Enter: " U; echo "DATABASE_URL=$U" > .env; F=$(find /workspaces -iname 'tsv-20*.json' | sort | tail -1); echo "Using: $F"; npm run restore -- "$F" --force
    ```
 
    When it asks, paste the **External** URL from step 2 and press **Enter**.
@@ -74,7 +75,10 @@ Skip this part if you have no backup file.
    database the moment it starts.
 
 6. It should end with `Restored N rows`.
-7. Delete the Codespace: go to **github.com/codespaces** → **…** next to it
+7. Back on the database's **Networking** section, delete the `0.0.0.0/0`
+   rule you added in step 1. The site doesn't need it, and without it the
+   database can't be reached from outside Render even with the password.
+8. Delete the Codespace: go to **github.com/codespaces** → **…** next to it
    → **Delete**. This removes the file and the database URL from it. Neither
    was ever uploaded to GitHub.
 
@@ -101,8 +105,8 @@ The site starts empty. Creating the first manager needs an invite code:
 | What you see | Fix |
 |---|---|
 | Site shows an error or won't deploy | Web service → **Logs**. A database error means `DATABASE_URL` is wrong: re-copy the **Internal** URL (Part 2) |
-| `restore` can't connect | You used the Internal URL. The Codespace needs the **External** one (Part 3, step 2), and check Access Control (step 1) |
-| `restore` says no such file | Check the file is in `backups` and the name in the command matches exactly |
+| `restore` can't connect | You used the Internal URL. The Codespace needs the **External** one (Part 3, step 2), and check the PostgreSQL Inbound IP Rules (step 1) |
+| `Using:` shows nothing | The file isn't in the Codespace. Drag it into the left panel again |
 | Can't sign in after restoring | The restore didn't finish. Run step 5 again |
 | No emails arrive | Nothing to do with the database. Check `RESEND_API_KEY` is still set under **Environment** |
 
